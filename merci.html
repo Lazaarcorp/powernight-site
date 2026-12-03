@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merci, votre place est réservée — Power Night</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Votre place pour la Cyber Power Night est réservée. Téléchargez l'app Power Night pour votre billet et le vote du jury.">
+<meta name="theme-color" content="#0e0a26">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e0a26;--ink-2:#141040;--ink-3:#1b1857;
+  --line:rgba(170,182,255,.14);--line-2:rgba(170,182,255,.28);
+  --text:#f4f5ff;--muted:#a9b0de;--signal:#8fa4ff;--signal-dim:rgba(143,164,255,.18);
+  --alert:#ff4d6d;--alert-dim:rgba(255,77,109,.16);
+  --display:"Big Shoulders Display","Hanken Grotesk",sans-serif;
+  --body:"Hanken Grotesk",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --cut:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--ink);isolation:isolate;color:var(--text);font-family:var(--body);font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 60% at 0% 0%,rgba(42,11,74,.95),transparent 70%),radial-gradient(80% 70% at 100% 100%,rgba(30,34,200,.55),transparent 70%),radial-gradient(40% 40% at 100% 100%,rgba(59,130,246,.35),transparent 70%),var(--ink)}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px clamp(16px,4vw,56px)}
+.brand img{display:block;height:44px;width:auto}
+header .mono{color:var(--muted)}
+main{flex:1;display:flex;justify-content:center;padding:12px 16px 56px}
+.wrap{width:100%;max-width:660px}
+.head{text-align:center;margin:8px 0 28px}
+.icon{width:68px;height:68px;margin:0 auto 18px;display:grid;place-items:center;border-radius:50%;background:var(--signal-dim);box-shadow:inset 0 0 0 1px var(--signal)}
+.icon svg{width:32px;height:32px;stroke:var(--signal);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kicker{color:var(--signal);margin:0 0 10px}
+h1{font:800 clamp(2.4rem,9vw,3.6rem)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em;margin:0 0 14px}
+.event{color:var(--muted);margin:0}
+.event b{color:var(--text);font-weight:600}
+.app{position:relative;background:rgba(20,16,64,.82);border:1px solid var(--signal);clip-path:var(--cut);padding:clamp(24px,5vw,40px);box-shadow:0 30px 80px -30px rgba(30,34,200,.6)}
+.app .tag{display:inline-flex;align-items:center;gap:8px;color:var(--alert);margin:0 0 12px}
+.app .tag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--alert);box-shadow:0 0 0 4px var(--alert-dim)}
+.app h2{font:800 clamp(1.9rem,6.5vw,2.6rem)/1 var(--display);text-transform:uppercase;margin:0 0 10px}
+.app h2 em{font-style:normal;color:var(--signal)}
+.app > p{color:var(--muted);margin:0 0 22px}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 24px}
+.why div{border:1px solid var(--line-2);background:rgba(14,10,38,.55);padding:16px 16px 14px}
+.why svg{width:28px;height:28px;stroke:var(--signal);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:10px}
+.why strong{display:block;font-size:1.02rem;margin-bottom:2px}
+.why span{color:var(--muted);font-size:.93rem;line-height:1.45;display:block}
+.stores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.store{display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;color:var(--ink);background:var(--signal);clip-path:var(--cut);padding:16px 18px;min-height:64px;transition:background .25s}
+.store:hover{background:#b3c1ff}
+.store svg{width:26px;height:26px;flex:none;fill:currentColor}
+.store small{display:block;font:500 .68rem/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.store b{display:block;font:700 1.12rem/1.15 var(--body)}
+.steps{list-style:none;counter-reset:s;margin:24px 0 0;padding:18px 20px;border:1px solid var(--line);background:rgba(14,10,38,.5)}
+.steps li{counter-increment:s;position:relative;padding-left:34px;margin:8px 0;font-size:.98rem}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:.2em;font:500 .72rem/1.6 var(--mono);color:var(--signal)}
+.steps b{color:var(--text)}
+.steps span{color:var(--muted)}
+.mail{display:flex;gap:14px;align-items:flex-start;margin:18px 0 0;padding:16px 18px;border:1px solid var(--line);color:var(--muted);font-size:.95rem}
+.mail svg{width:22px;height:22px;flex:none;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.mail b{color:var(--text);font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
+footer a{color:var(--muted)}
+@media (max-width:520px){.why,.stores{grid-template-columns:1fr}header .mono{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a href="/" class="brand" aria-label="Power Night"><img src="assets/img/logo-power-night.png" alt="Power Night" width="84" height="44"></a>
+  <span class="mono">Cyber Power Night · 15.12.2026</span>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="head">
+      <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <p class="mono kicker">Paiement confirmé</p>
+      <h1>Merci, votre place est réservée</h1>
+      <p class="event"><b>Cyber Power Night</b> · mardi 15 décembre 2026 dès 18h30 · Now Smart Parc, 11 avenue Dubonnet, Courbevoie</p>
+    </div>
+
+    <section class="app" aria-labelledby="app-title">
+      <p class="mono tag">Étape indispensable</p>
+      <h2 id="app-title">Téléchargez l'app <em>Power Night</em></h2>
+      <p>Sans l'application, vous n'aurez ni votre billet d'entrée, ni accès au vote du jury le soir de l'événement.</p>
+
+      <div class="why">
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+          <strong>Votre billet</strong>
+          <span>Le QR code présenté à l'entrée se trouve dans l'app.</span>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+          <strong>Le vote du jury</strong>
+          <span>À 22h, c'est dans l'app que vous désignerez le coupable.</span>
+        </div>
+      </div>
+
+      <div class="stores">
+        <a class="store" href="https://apps.apple.com/app/id6827499213">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v13h10V5H7zm5 14.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+          <span><small>iPhone</small><b>App Store</b></span>
+        </a>
+        <a class="store" href="https://play.google.com/store/apps/details?id=fr.powernight.app">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.2v17.6c0 .5.5.8.9.6l15.3-8.8c.4-.3.4-.9 0-1.2L4.9 2.6c-.4-.2-.9.1-.9.6z"/></svg>
+          <span><small>Android</small><b>Google Play</b></span>
+        </a>
+      </div>
+
+      <ol class="steps">
+        <li><b>Téléchargez l'app</b> <span>sur l'App Store ou Google Play.</span></li>
+        <li><b>Créez votre compte avec la même adresse e-mail</b> <span>que celle utilisée pour votre achat : votre billet apparaît automatiquement.</span></li>
+        <li><b>Activez les notifications</b> <span>pour être prévenu dès l'ouverture du vote du jury.</span></li>
+      </ol>
+    </section>
+
+    <div class="mail">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg>
+      <div><b>Votre facture et votre reçu vous ont été envoyés par e-mail.</b> Pensez à vérifier vos courriers indésirables si vous ne les voyez pas d'ici quelques minutes.</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Une question ? <a href="mailto:contact@powernight.fr">contact@powernight.fr</a>
+</footer>
+</body>
+</html>

@@ -174,6 +174,20 @@ h1 .full{display:block;color:var(--text)}
 .vote button[data-v="aucun"][aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--ink)}
 .vote__q{margin:1.6rem 0 0!important;color:var(--text)!important;font:900 1.6rem/1 var(--display);text-transform:uppercase}
 .vote__out{font-size:.92rem;color:var(--muted)!important}
+.vote button:disabled{opacity:.45;cursor:not-allowed}
+.vote button:disabled:hover{border-color:var(--line-2)}
+.vote button[aria-pressed="true"]:disabled{opacity:1}
+.vote[hidden],.vres[hidden]{display:none}
+.vote__live{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;font:400 .8rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.vote__live i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.vote__live.on{color:var(--alert)}.vote__live.on i{background:var(--alert);animation:vpulse 1.2s infinite}
+@keyframes vpulse{50%{opacity:.25}}
+.vres{display:grid;gap:.9rem;margin:1.6rem 0 1rem}
+.vres div{display:grid;grid-template-columns:1fr auto;gap:.35rem .8rem;font-weight:700}
+.vres b{font:900 1.1rem/1 var(--display)}
+.vres span{grid-column:1/-1;height:8px;background:var(--line-2)}
+.vres span i{display:block;height:100%;background:var(--muted)}
+.vres div:first-child span i{background:var(--alert)}
 .vdlg{max-width:440px;width:calc(100% - 32px);padding:0;border:1px solid var(--line-2);background:#0e0a26;color:var(--text)}
 .vdlg::backdrop{background:rgba(8,6,24,.78)}
 .vdlg form{padding:1.8rem 1.6rem 1.5rem}
@@ -418,24 +432,26 @@ h1 .full{display:block;color:var(--text)}
         <div class="box">
           <h3>Le jury, <em>c’est vous</em></h3>
           <p>Les participants écoutent les plaidoiries, délibèrent et rendent le verdict.</p>
-          <p class="vote__q">Qui est coupable ?</p>
-          <div class="vote" role="group" aria-label="Votre pré-verdict : qui est coupable ?">
-            <button type="button" data-v="max" aria-pressed="false">Max, l’agent IA</button>
-            <button type="button" data-v="ceo" aria-pressed="false">Le CEO</button>
-            <button type="button" data-v="lead_ai" aria-pressed="false">Le Lead AI</button>
-            <button type="button" data-v="rssi" aria-pressed="false">Le RSSI</button>
-            <button type="button" data-v="aucun" aria-pressed="false">Aucun coupable</button>
+          <p class="vote__live" id="voteLive"><i></i><span>Vote en direct · 15 décembre</span></p>
+          <p class="vote__q" id="voteQ">Qui est coupable ?</p>
+          <div class="vote" id="voteBtns" role="group" aria-label="Vote en direct : qui est coupable ?">
+            <button type="button" data-v="max" aria-pressed="false" disabled>Max, l’agent IA</button>
+            <button type="button" data-v="ceo" aria-pressed="false" disabled>Le CEO</button>
+            <button type="button" data-v="lead_ai" aria-pressed="false" disabled>Le Lead AI</button>
+            <button type="button" data-v="rssi" aria-pressed="false" disabled>Le RSSI</button>
+            <button type="button" data-v="aucun" aria-pressed="false" disabled>Aucun coupable</button>
           </div>
-          <p class="vote__out" id="voteOut" aria-live="polite">Votre intuition avant les plaidoiries ? Le soir du 15 décembre, le vrai vote du jury se fait dans l’app Power Night, réservé aux participants munis d’un billet.</p>
+          <div class="vres" id="voteRes" hidden></div>
+          <p class="vote__out" id="voteOut" aria-live="polite">Le vote ouvrira en direct le 15 décembre, pendant le procès. Votez ici ou dans l’app Power Night.</p>
           <dialog class="vdlg" id="voteDlg" aria-labelledby="vdlgT">
             <form id="voteForm" novalidate>
-              <p class="vdlg__k" id="vdlgK">Pré-verdict</p>
-              <h3 id="vdlgT">Qui rend ce verdict ?</h3>
+              <p class="vdlg__k" id="vdlgK">Vote en direct</p>
+              <h3 id="vdlgT">Qui vote ?</h3>
               <label for="voteName">Votre nom ou pseudo</label>
               <input id="voteName" name="name" type="text" maxlength="40" autocomplete="nickname" required>
               <input class="vdlg__hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-              <p class="vdlg__note">Votre nom ou pseudo et votre verdict sont transmis à l’équipe Power Night.</p>
-              <div class="vdlg__act"><button type="button" id="voteCancel">Annuler</button><button type="submit" id="voteSend">Envoyer</button></div>
+              <p class="vdlg__note">Un vote par personne, définitif. Votre nom ou pseudo et votre vote sont enregistrés par l’équipe Power Night pour le décompte.</p>
+              <div class="vdlg__act"><button type="button" id="voteCancel">Annuler</button><button type="submit" id="voteSend">Voter</button></div>
             </form>
           </dialog>
         </div>
@@ -702,41 +718,65 @@ h1 .full{display:block;color:var(--text)}
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; play(); } }, {threshold: .35}).observe(term);
   document.getElementById('replay').addEventListener('click', play);
 
-  /* pré-verdict : nom ou pseudo demandé, puis envoi par e-mail à l'équipe */
-  const out = document.getElementById('voteOut'), vbtns = document.querySelectorAll('.vote button');
+  /* vote en direct : même vote que l'app (s'ouvre et se ferme depuis l'app), score global app + site */
+  const SB = 'https://hxrqmssxhrmrysucqnok.supabase.co/rest/v1/rpc/', SBK = 'sb_publishable_Ne33ZUvAKdd63QvAptA1IQ_xI1oQrfw', EV = 'cyber-2026';
+  const rpc = (fn, body) => fetch(SB + fn, {method: 'POST', headers: {apikey: SBK, 'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => r.ok ? r.json() : null);
+  const out = document.getElementById('voteOut'), vbtns = document.querySelectorAll('.vote button'), vres = document.getElementById('voteRes'), vlive = document.getElementById('voteLive');
   const dlg = document.getElementById('voteDlg'), vform = document.getElementById('voteForm'), vname = document.getElementById('voteName'), vsend = document.getElementById('voteSend'), vk = document.getElementById('vdlgK');
-  const lbl = {max: 'Max, l’agent IA', ceo: 'le CEO', lead_ai: 'le Lead AI', rssi: 'le RSSI', aucun: 'aucun coupable'};
-  const msg = v => n => (n ? n + ', p' : 'P') + 'ré-verdict noté : ' + lbl[v] + '. Les plaidoiries vous feront-elles changer d’avis ? Le 15 décembre, votez pour de bon dans l’app Power Night.';
-  const setV = (v, n) => { vbtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); if (lbl[v]) out.textContent = msg(v)(n); };
-  try { setV(localStorage.getItem('pn-verdict2'), localStorage.getItem('pn-name')); } catch (e) {}
-  let pending = null;
+  const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+  let voter = ls.get('pn-voter');
+  if (!voter) { voter = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)); ls.set('pn-voter', voter); }
+  let poll = null, pending = null, mine = null;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const label = id => (poll && poll.options.find(o => o.id === id) || {label: id}).label;
+  const render = () => {
+    if (!poll) return;
+    mine = ls.get('pn-vote-' + poll.id);
+    const st = poll.status;
+    vlive.classList.toggle('on', st === 'open');
+    vlive.querySelector('span').textContent = st === 'open' ? 'Vote ouvert · en direct' : st === 'closed' ? 'Vote fermé · verdict' : 'Vote en direct · 15 décembre';
+    document.getElementById('voteBtns').hidden = st === 'closed';
+    vbtns.forEach(b => { b.disabled = st !== 'open' || !!mine; b.setAttribute('aria-pressed', b.dataset.v === mine); });
+    if (st === 'closed' && poll.results) {
+      const tot = poll.total || 0;
+      vres.innerHTML = poll.options.map(o => ({o, n: poll.results[o.id] || 0})).sort((x, y) => y.n - x.n).map(({o, n}) => {
+        const pc = tot ? Math.round(n * 100 / tot) : 0;
+        return '<div><span style="order:3"><i style="width:' + pc + '%"></i></span>' + esc(o.label) + (o.id === mine ? ' · votre vote' : '') + '<b>' + pc + ' %</b></div>';
+      }).join('');
+      vres.hidden = false;
+      out.textContent = 'Le verdict du jury : ' + tot + ' vote' + (tot > 1 ? 's' : '') + ' (app et site réunis).';
+    } else {
+      vres.hidden = true;
+      out.textContent = st === 'open'
+        ? (mine ? 'Vote enregistré : ' + label(mine) + '. Le verdict s’affichera ici à la fermeture du vote.' : 'Le vote est ouvert : qui est coupable ? Un vote par personne, définitif.')
+        : 'Le vote ouvrira en direct le 15 décembre, pendant le procès. Votez ici ou dans l’app Power Night.';
+    }
+  };
+  const refresh = async () => { try { const p = await rpc('site_poll', {p_event: EV}); if (p) { poll = p; render(); } } catch (e) {} };
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 5000);
   const closeDlg = () => { if (dlg.open) dlg.close(); };
   const send = async n => {
     vsend.disabled = true;
-    const fd = new FormData();
-    fd.append('name', n); fd.append('verdict', pending); fd.append('website', vform.elements.website.value);
     try {
-      const r = await fetch('vote.php', {method: 'POST', body: fd});
-      const j = await r.json();
-      if (j.ok) {
-        setV(pending, n);
-        try { localStorage.setItem('pn-verdict2', pending); localStorage.setItem('pn-name', n); } catch (e) {}
-      } else {
-        out.textContent = j.error === 'wait' ? 'Un instant… réessayez dans quelques secondes.' : 'Envoi impossible, réessayez.';
-      }
-    } catch (e) { out.textContent = 'Envoi impossible, vérifiez votre connexion.'; }
+      const r = await rpc('site_cast_vote', {p_event: EV, p_voter: voter, p_name: n, p_option: pending});
+      if (r === 'ok' || r === 'already') { if (r === 'ok') ls.set('pn-vote-' + poll.id, pending); ls.set('pn-name', n); await refresh(); }
+      else out.textContent = r === 'closed' ? 'Le vote est fermé.' : 'Le vote n’a pas pu être enregistré, réessayez.';
+    } catch (e) { out.textContent = 'Le vote n’a pas pu être enregistré, vérifiez votre connexion.'; }
     vsend.disabled = false; closeDlg();
   };
   vbtns.forEach(b => b.addEventListener('click', () => {
+    if (!poll || poll.status !== 'open' || mine) return;
     pending = b.dataset.v;
-    vk.textContent = 'Pré-verdict · ' + b.textContent;
-    try { vname.value = localStorage.getItem('pn-name') || ''; } catch (e) {}
+    vk.textContent = 'Vote en direct · ' + b.textContent;
+    vname.value = ls.get('pn-name') || '';
     if (typeof dlg.showModal === 'function') { dlg.showModal(); vname.focus(); }
     else { const n = (prompt('Votre nom ou pseudo') || '').trim(); if (n.length >= 2) send(n); }
   }));
   document.getElementById('voteCancel').addEventListener('click', closeDlg);
   vform.addEventListener('submit', e => {
     e.preventDefault();
+    if (vform.elements.website.value) return closeDlg();
     const n = vname.value.trim();
     if (n.length < 2) { vname.focus(); vname.setCustomValidity('2 caractères minimum'); vname.reportValidity(); return; }
     vname.setCustomValidity(''); send(n);

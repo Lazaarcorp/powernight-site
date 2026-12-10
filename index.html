@@ -169,8 +169,10 @@ h1 .full{display:block;color:var(--text)}
 .vote{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:2rem 0 1.2rem}
 .vote button{background:transparent;color:var(--text);border:1px solid var(--line-2);padding:1.1rem;font:800 1.5rem/1 var(--display);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;transition:all .25s}
 .vote button:hover{border-color:var(--signal)}
-.vote button[data-v="coupable"][aria-pressed="true"]{background:var(--alert);border-color:var(--alert);color:#fff}
-.vote button[data-v="acquitte"][aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--ink)}
+.vote button[aria-pressed="true"]{background:var(--alert);border-color:var(--alert);color:#fff}
+.vote button[data-v="aucun"]{grid-column:1/-1}
+.vote button[data-v="aucun"][aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--ink)}
+.vote__q{margin:1.6rem 0 0!important;color:var(--text)!important;font:900 1.6rem/1 var(--display);text-transform:uppercase}
 .vote__out{font-size:.92rem;color:var(--muted)!important}
 .vdlg{max-width:440px;width:calc(100% - 32px);padding:0;border:1px solid var(--line-2);background:#0e0a26;color:var(--text)}
 .vdlg::backdrop{background:rgba(8,6,24,.78)}
@@ -313,7 +315,8 @@ h1 .full{display:block;color:var(--text)}
   .ticket__stub{width:96px}
   .ticket__main{padding:1.3rem 1.2rem}
   .ticket__meta{gap:1rem;font-size:.85rem}
-  .vote button{font-size:1.2rem}
+  .vote{grid-template-columns:1fr;gap:.7rem}
+  .vote button{font-size:1.2rem;padding:.95rem}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
@@ -415,11 +418,15 @@ h1 .full{display:block;color:var(--text)}
         <div class="box">
           <h3>Le jury, <em>c’est vous</em></h3>
           <p>Les participants écoutent les plaidoiries, délibèrent et rendent le verdict.</p>
-          <div class="vote" role="group" aria-label="Votre pré-verdict">
-            <button type="button" data-v="coupable" aria-pressed="false">Coupable</button>
-            <button type="button" data-v="acquitte" aria-pressed="false">Acquitté</button>
+          <p class="vote__q">Qui est coupable ?</p>
+          <div class="vote" role="group" aria-label="Votre pré-verdict : qui est coupable ?">
+            <button type="button" data-v="max" aria-pressed="false">Max, l’agent IA</button>
+            <button type="button" data-v="ceo" aria-pressed="false">Le CEO</button>
+            <button type="button" data-v="lead_ai" aria-pressed="false">Le Lead IA</button>
+            <button type="button" data-v="rssi" aria-pressed="false">Le RSSI</button>
+            <button type="button" data-v="aucun" aria-pressed="false">Aucun coupable</button>
           </div>
-          <p class="vote__out" id="voteOut" aria-live="polite">Votre intuition avant les plaidoiries ?</p>
+          <p class="vote__out" id="voteOut" aria-live="polite">Votre intuition avant les plaidoiries ? Le soir du 15 décembre, le vrai vote du jury se fait dans l’app Power Night, réservé aux participants munis d’un billet.</p>
           <dialog class="vdlg" id="voteDlg" aria-labelledby="vdlgT">
             <form id="voteForm" novalidate>
               <p class="vdlg__k" id="vdlgK">Pré-verdict</p>
@@ -698,12 +705,10 @@ h1 .full{display:block;color:var(--text)}
   /* pré-verdict : nom ou pseudo demandé, puis envoi par e-mail à l'équipe */
   const out = document.getElementById('voteOut'), vbtns = document.querySelectorAll('.vote button');
   const dlg = document.getElementById('voteDlg'), vform = document.getElementById('voteForm'), vname = document.getElementById('voteName'), vsend = document.getElementById('voteSend'), vk = document.getElementById('vdlgK');
-  const msg = {
-    coupable: n => (n ? n + ', p' : 'P') + 'ré-verdict noté : coupable. Les plaidoiries vous feront-elles changer d’avis le 15 décembre ?',
-    acquitte: n => (n ? n + ', p' : 'P') + 'ré-verdict noté : acquitté. Le Red Teamer a peut-être de quoi vous ébranler le 15 décembre.'
-  };
-  const setV = (v, n) => { vbtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); if (msg[v]) out.textContent = msg[v](n); };
-  try { setV(localStorage.getItem('pn-verdict'), localStorage.getItem('pn-name')); } catch (e) {}
+  const lbl = {max: 'Max, l’agent IA', ceo: 'le CEO', lead_ai: 'le Lead IA', rssi: 'le RSSI', aucun: 'aucun coupable'};
+  const msg = v => n => (n ? n + ', p' : 'P') + 'ré-verdict noté : ' + lbl[v] + '. Les plaidoiries vous feront-elles changer d’avis ? Le 15 décembre, votez pour de bon dans l’app Power Night.';
+  const setV = (v, n) => { vbtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); if (lbl[v]) out.textContent = msg(v)(n); };
+  try { setV(localStorage.getItem('pn-verdict2'), localStorage.getItem('pn-name')); } catch (e) {}
   let pending = null;
   const closeDlg = () => { if (dlg.open) dlg.close(); };
   const send = async n => {
@@ -715,7 +720,7 @@ h1 .full{display:block;color:var(--text)}
       const j = await r.json();
       if (j.ok) {
         setV(pending, n);
-        try { localStorage.setItem('pn-verdict', pending); localStorage.setItem('pn-name', n); } catch (e) {}
+        try { localStorage.setItem('pn-verdict2', pending); localStorage.setItem('pn-name', n); } catch (e) {}
       } else {
         out.textContent = j.error === 'wait' ? 'Un instant… réessayez dans quelques secondes.' : 'Envoi impossible, réessayez.';
       }

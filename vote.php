@@ -15,7 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Anti-robot : champ caché qui doit rester vide
 if (!empty($_POST['website'])) { echo json_encode(['ok' => true]); exit; }
 
-$verdicts = ['coupable' => 'COUPABLE', 'acquitte' => 'ACQUITTÉ'];
+// Mêmes choix que le vote du jury de l'app Power Night (« Qui est coupable ? »)
+$verdicts = ['max' => "Max, l'agent IA", 'ceo' => 'Le CEO', 'lead_ai' => 'Le Lead IA', 'rssi' => 'Le RSSI', 'aucun' => 'Aucun coupable'];
 $v = isset($_POST['verdict']) ? (string)$_POST['verdict'] : '';
 $name = isset($_POST['name']) ? trim((string)$_POST['name']) : '';
 $name = preg_replace('/[\r\n\t]+/', ' ', $name);
@@ -39,10 +40,10 @@ if (is_file($lock) && time() - filemtime($lock) < 20) {
 
 $label = $verdicts[$v];
 date_default_timezone_set('Europe/Paris');
-$subject = '=?UTF-8?B?' . base64_encode("Pré-verdict $label — $name") . '?=';
+$subject = '=?UTF-8?B?' . base64_encode("Pré-verdict « Qui est coupable ? » : $label — $name") . '?=';
 $body = "Nouveau pré-verdict sur powernight.fr\n\n"
       . "Nom / pseudo : $name\n"
-      . "Verdict : $label\n"
+      . "Qui est coupable ? $label\n"
       . "Date : " . date('d/m/Y H:i') . "\n";
 $headers = "From: Power Night <$FROM>\r\n"
          . "MIME-Version: 1.0\r\n"

@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 if (!empty($_POST['website'])) { echo json_encode(['ok' => true]); exit; }
 
 // Mêmes choix que le vote du jury de l'app Power Night (« Qui est coupable ? »)
-$verdicts = ['max' => "Max, l'agent IA", 'ceo' => 'Le CEO', 'lead_ai' => 'Le Lead IA', 'rssi' => 'Le RSSI', 'aucun' => 'Aucun coupable'];
+$verdicts = ['max' => "Max, l'agent IA", 'ceo' => 'Le CEO', 'lead_ai' => 'Le Lead AI', 'rssi' => 'Le RSSI', 'aucun' => 'Aucun coupable'];
 $v = isset($_POST['verdict']) ? (string)$_POST['verdict'] : '';
 $name = isset($_POST['name']) ? trim((string)$_POST['name']) : '';
 $name = preg_replace('/[\r\n\t]+/', ' ', $name);

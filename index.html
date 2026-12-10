@@ -422,7 +422,7 @@ h1 .full{display:block;color:var(--text)}
           <div class="vote" role="group" aria-label="Votre pré-verdict : qui est coupable ?">
             <button type="button" data-v="max" aria-pressed="false">Max, l’agent IA</button>
             <button type="button" data-v="ceo" aria-pressed="false">Le CEO</button>
-            <button type="button" data-v="lead_ai" aria-pressed="false">Le Lead IA</button>
+            <button type="button" data-v="lead_ai" aria-pressed="false">Le Lead AI</button>
             <button type="button" data-v="rssi" aria-pressed="false">Le RSSI</button>
             <button type="button" data-v="aucun" aria-pressed="false">Aucun coupable</button>
           </div>
@@ -705,7 +705,7 @@ h1 .full{display:block;color:var(--text)}
   /* pré-verdict : nom ou pseudo demandé, puis envoi par e-mail à l'équipe */
   const out = document.getElementById('voteOut'), vbtns = document.querySelectorAll('.vote button');
   const dlg = document.getElementById('voteDlg'), vform = document.getElementById('voteForm'), vname = document.getElementById('voteName'), vsend = document.getElementById('voteSend'), vk = document.getElementById('vdlgK');
-  const lbl = {max: 'Max, l’agent IA', ceo: 'le CEO', lead_ai: 'le Lead IA', rssi: 'le RSSI', aucun: 'aucun coupable'};
+  const lbl = {max: 'Max, l’agent IA', ceo: 'le CEO', lead_ai: 'le Lead AI', rssi: 'le RSSI', aucun: 'aucun coupable'};
   const msg = v => n => (n ? n + ', p' : 'P') + 'ré-verdict noté : ' + lbl[v] + '. Les plaidoiries vous feront-elles changer d’avis ? Le 15 décembre, votez pour de bon dans l’app Power Night.';
   const setV = (v, n) => { vbtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); if (lbl[v]) out.textContent = msg(v)(n); };
   try { setV(localStorage.getItem('pn-verdict2'), localStorage.getItem('pn-name')); } catch (e) {}

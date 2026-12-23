@@ -432,6 +432,8 @@ h1 .full{display:block;color:var(--text)}
         <div class="box">
           <h3>Le jury, <em>c’est vous</em></h3>
           <p>Les participants écoutent les plaidoiries, délibèrent et rendent le verdict.</p>
+          <!-- Vote en direct désactivé entre deux soirées. Pour le remettre : retirer « hidden » ci-dessous et passer VOTE_ACTIF à true dans le script. -->
+          <div id="voteBloc" hidden>
           <p class="vote__live" id="voteLive"><i></i><span>Vote en direct · 15 décembre</span></p>
           <p class="vote__q" id="voteQ">Qui est coupable ?</p>
           <div class="vote" id="voteBtns" role="group" aria-label="Vote en direct : qui est coupable ?">
@@ -454,6 +456,7 @@ h1 .full{display:block;color:var(--text)}
               <div class="vdlg__act"><button type="button" id="voteCancel">Annuler</button><button type="submit" id="voteSend">Voter</button></div>
             </form>
           </dialog>
+          </div>
         </div>
         <div class="box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.3 7.2l3.5 8.5M16.7 7.2l-3.5 8.5M8.5 5h7"/></svg>
@@ -718,6 +721,7 @@ h1 .full{display:block;color:var(--text)}
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; play(); } }, {threshold: .35}).observe(term);
   document.getElementById('replay').addEventListener('click', play);
 
+  const VOTE_ACTIF = false; /* vote masqué entre deux soirées */
   /* vote en direct : même vote que l'app (s'ouvre et se ferme depuis l'app), score global app + site */
   const SB = 'https://hxrqmssxhrmrysucqnok.supabase.co/rest/v1/rpc/', SBK = 'sb_publishable_Ne33ZUvAKdd63QvAptA1IQ_xI1oQrfw', EV = 'cyber-2026';
   const rpc = (fn, body) => fetch(SB + fn, {method: 'POST', headers: {apikey: SBK, 'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => r.ok ? r.json() : null);
@@ -753,8 +757,7 @@ h1 .full{display:block;color:var(--text)}
     }
   };
   const refresh = async () => { try { const p = await rpc('site_poll', {p_event: EV}); if (p) { poll = p; render(); } } catch (e) {} };
-  refresh();
-  setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+  if (VOTE_ACTIF) { refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 5000); }
   const closeDlg = () => { if (dlg.open) dlg.close(); };
   const send = async n => {
     vsend.disabled = true;
